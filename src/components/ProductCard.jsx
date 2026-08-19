@@ -1,116 +1,90 @@
-import React from "react";
+import React, { useState } from "react";
 import Button from "react-bootstrap/Button";
 import Card from "react-bootstrap/Card";
+import { FaHeart } from "react-icons/fa";
 
-import { getCartApi, addCartApi, updateCartApi } from "../services/apiServices";
-
+import {
+  addProductToCartApi,
+  addProductToWishlistApi,
+} from "../services/apiServices";
 
 function ProductCard({ product }) {
+  const [loading, setLoading] = useState(false);
 
   const addToCart = async () => {
-
     try {
+      setLoading(true);
 
-      // Get existing cart
-      const cart = await getCartApi();
+      await addProductToCartApi(product);
 
-      // Check if product already exists
-      const existingProduct = cart.find(
-        (item) => item.id === product.id
-      );
-
-
-      if (existingProduct) {
-
-        // Product already exists
-        // Increase quantity
-
-        await updateCartApi(
-          existingProduct.id,
-          {
-            quantity: existingProduct.quantity + 1
-          }
-        );
-
-        alert("Quantity increased");
-
-      } else {
-
-        // Product doesn't exist
-        // Add new product
-
-        const cartProduct = {
-          id: product.id,
-          title: product.title,
-          image: product.image,
-          price: product.price,
-          quantity: 1
-        };
-
-        await addCartApi(cartProduct);
-
-        alert("Product added to cart");
-
-      }
-
+      alert("Product added to cart");
     } catch (error) {
-
       console.log(error);
-
+      alert("Could not add product to cart");
+    } finally {
+      setLoading(false);
     }
-
   };
 
+  const addToWishlist = async () => {
+    try {
+      setLoading(true);
+
+      const result = await addProductToWishlistApi(product);
+
+      if (result.alreadyExists) {
+        alert("Product is already in wishlist");
+      } else {
+        alert("Product added to wishlist");
+      }
+    } catch (error) {
+      console.log(error);
+      alert("Could not add product to wishlist");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-
-    <Card
-      style={{
-        width: "18rem",
-        height: "100%"
-      }}
-    >
-
+    <Card style={{ width: "18rem", height: "100%" }}>
       <Card.Img
         variant="top"
-        src={product.image}
+        src={product.image || product.thumbnail}
         alt={product.title}
         style={{
           height: "220px",
           objectFit: "contain",
-          padding: "15px"
+          padding: "15px",
         }}
       />
 
-
-      <Card.Body
-        className="d-flex flex-column"
-      >
-
-        <Card.Title>
-          {product.title}
-        </Card.Title>
-
+      <Card.Body className="d-flex flex-column">
+        <Card.Title>{product.title}</Card.Title>
 
         <Card.Text>
-          ${product.price}
+          ${Number(product.price).toFixed(2)}
         </Card.Text>
 
+        <div className="d-flex gap-2 mt-auto">
+          <Button
+            variant="primary"
+            className="flex-grow-1"
+            onClick={addToCart}
+          >
+            Add to Cart
+          </Button>
 
-        <Button
-          variant="primary"
-          className="mt-auto"
-          onClick={addToCart}
-        >
-          Add to Cart
-        </Button>
-
+          <Button
+            variant="outline-danger"
+            onClick={addToWishlist}
+            aria-label="Add to wishlist"
+          >
+            <FaHeart />
+          </Button>
+        </div>
       </Card.Body>
-
     </Card>
-
   );
 }
-
 
 export default ProductCard;
