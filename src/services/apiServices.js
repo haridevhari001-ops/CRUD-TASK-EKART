@@ -23,10 +23,11 @@ export const getCartApi = async () => {
   const response = await axios.get(`${BASE_URL}/cart`);
   return response.data;
 };
-
 export const addCartApi = async (data) => {
   const response = await axios.post(`${BASE_URL}/cart`, data);
+
   notify(CART_CHANGED_EVENT);
+
   return response.data;
 };
 
@@ -45,13 +46,11 @@ export const deleteCartApi = async (id) => {
   notify(CART_CHANGED_EVENT);
   return response.data;
 };
-
-// Add item or increase its quantity if already in cart
 export const addProductToCartApi = async (product) => {
   const cart = await getCartApi();
 
   const existingProduct = cart.find(
-    (item) => String(item.productId || item.id) === String(product.id)
+    (item) => String(item.productId) === String(product.id)
   );
 
   if (existingProduct) {
@@ -61,15 +60,13 @@ export const addProductToCartApi = async (product) => {
   }
 
   return addCartApi({
-    id: String(product.id),
-    productId: String(product.id),
+    productId: product.id,
     title: product.title,
-    image: product.image || product.thumbnail,
+    image: product.image,
     price: Number(product.price),
     quantity: 1,
   });
 };
-
 // Wishlist
 export const getWishlistApi = async () => {
   const response = await axios.get(`${BASE_URL}/wishlist`);

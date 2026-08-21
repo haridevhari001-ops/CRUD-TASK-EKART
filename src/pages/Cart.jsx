@@ -9,7 +9,6 @@ import {
 
 function Cart() {
   const [cart, setCart] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [checkingOut, setCheckingOut] = useState(false);
 
   const getCart = useCallback(async () => {
@@ -88,13 +87,6 @@ function Cart() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="container cart-page">
-        <p>Loading cart...</p>
-      </div>
-    );
-  }
 
   return (
     <div className="container cart-page">
